@@ -1,0 +1,20 @@
+{
+  "name": "BIES — Atelier de Moda",
+  "short_name": "BIES",
+  "description": "Suite privada de atelier: clientas y medidas, encargos con pruebas, colecciones y patronaje, escandallo de costes y telateca visual.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1917",
+  "theme_color": "#c28e5c",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

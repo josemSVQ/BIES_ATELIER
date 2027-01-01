@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BIES — Atelier de Moda</title>
+  <meta name="description" content="Suite privada de atelier: clientas y medidas, encargos con pruebas, colecciones y patronaje, escandallo de costes y telateca visual.">
+  <meta name="theme-color" content="#c28e5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BIES">
+  <link rel="manifest" href="./manifest.json?v=0.1.0">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=0.1.0">
+</head>
+<body>
+
+  <!-- ==================== PUERTA DE ACCESO PRIVADA ==================== -->
+  <section id="auth-gate" class="auth-gate" aria-label="Acceso privado al atelier">
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <img src="./icon.svg" alt="BIES" class="auth-logo" width="76" height="76">
+      </div>
+      <h1 class="auth-title" id="auth-brand-title">BIES</h1>
+      <p class="auth-subtitle">Atelier de Moda · Acceso Privado</p>
+      <form id="auth-form" class="auth-form" autocomplete="off">
+        <div class="form-group">
+          <label for="auth-password">Clave de acceso</label>
+          <input type="password" id="auth-password" placeholder="Introduce tu clave..." required autocomplete="current-password">
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="auth-remember" checked>
+          <span>Recordar en este dispositivo</span>
+        </label>
+        <p id="auth-error" class="form-error hidden" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Entrar al Atelier</button>
+      </form>
+      <p class="auth-footnote">Tus clientas, medidas, precios y fotos se guardan solo en este dispositivo.</p>
+    </div>
+  </section>
+
+  <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- Cabecera fija -->
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="./icon.svg" alt="BIES" class="header-icon" width="32" height="32">
+        <div class="header-titles">
+          <div class="header-title-row">
+            <span id="brand-title" class="brand-title">BIES</span>
+            <span class="version-badge">v0.1.0</span>
+          </div>
+          <span id="brand-subtitle" class="brand-subtitle">Atelier de Moda</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-theme" class="icon-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌙</button>
+        <button type="button" id="btn-reload" class="icon-btn" title="Recarga limpia" aria-label="Recarga limpia">🔄</button>
+        <button type="button" id="btn-lock" class="icon-btn" title="Bloquear atelier" aria-label="Bloquear atelier">🔒</button>
+        <button type="button" id="btn-admin" class="icon-btn" title="Ajustes y Admin" aria-label="Ajustes y Admin">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="app-main">
+
+      <!-- ========== PESTAÑA 1: RESUMEN ========== -->
+      <section id="tab-resumen" class="tab-panel active" aria-label="Resumen del taller">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Mesa del Día</h2>
+            <p id="resumen-fecha" class="section-sub"></p>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <div class="quick-actions">
+          <button type="button" class="quick-btn" data-quick="encargo"><span>🪡</span>Nuevo encargo</button>
+          <button type="button" class="quick-btn" data-quick="clienta"><span>📏</span>Nueva clienta</button>
+          <button type="button" class="quick-btn" data-quick="tela"><span>🧵</span>Añadir tela</button>
+          <button type="button" class="quick-btn" data-quick="escandallo"><span>🧮</span>Escandallo</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Encargos activos</span>
+            <strong id="kpi-activos" class="kpi-value num">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pruebas (7 días)</span>
+            <strong id="kpi-pruebas" class="kpi-value num">0</strong>
+          </div>
+          <div class="kpi-card accent">
+            <span class="kpi-label">Saldo pendiente</span>
+            <strong id="kpi-saldo" class="kpi-value num">0,00 €</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Telas bajo stock</span>
+            <strong id="kpi-stock" class="kpi-value num">0</strong>
+          </div>
+        </div>
+
+        <!-- Próximas citas y entregas -->
+        <div class="card">
+          <div class="card-head">
+            <h3>📅 Próximas pruebas y entregas</h3>
+            <button type="button" class="link-btn" data-goto-tab="atelier">Ver todos →</button>
+          </div>
+          <div id="resumen-agenda" class="stack-list"></div>
+        </div>
+
+        <!-- Alertas de Telateca -->
+        <div class="card">
+          <div class="card-head">
+            <h3>🧵 Alertas de stock en Telateca</h3>
+            <button type="button" class="link-btn" data-goto-tab="telateca">Ir a Telateca →</button>
+          </div>
+          <div id="resumen-telas" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== PESTAÑA 2: ATELIER (ENCARGOS + CLIENTAS) ========== -->
+      <section id="tab-atelier" class="tab-panel" aria-label="Atelier: encargos y clientas">
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab-btn active" data-subtab="sub-encargos">🪡 Encargos</button>
+          <button type="button" class="subtab-btn" data-subtab="sub-clientas">📏 Clientas</button>
+        </div>
+
+        <!-- 2A: Encargos -->
+        <div id="sub-encargos" class="subtab-panel active">
+          <div class="toolbar">
+            <input type="search" id="search-encargos" class="search-input" placeholder="Buscar prenda, clienta o nota...">
+            <button type="button" id="btn-nuevo-encargo" class="btn btn-primary">+ Encargo</button>
+          </div>
+          <div class="chips-scroll" id="filtro-estado-encargos">
+            <button type="button" class="chip active" data-estado="todos">Todos</button>
+            <button type="button" class="chip" data-estado="Boceto">Boceto</button>
+            <button type="button" class="chip" data-estado="Corte">Corte</button>
+            <button type="button" class="chip" data-estado="1ª Prueba">1ª Prueba</button>
+            <button type="button" class="chip" data-estado="2ª Prueba">2ª Prueba</button>
+            <button type="button" class="chip" data-estado="Listo">Listo</button>
+            <button type="button" class="chip" data-estado="Entregado">Entregado</button>
+          </div>
+          <div id="encargos-list" class="cards-list"></div>
+        </div>
+
+        <!-- 2B: Clientas -->
+        <div id="sub-clientas" class="subtab-panel">
+          <div class="toolbar">
+            <input type="search" id="search-clientas" class="search-input" placeholder="Buscar clienta por nombre o teléfono...">
+            <button type="button" id="btn-nueva-clienta" class="btn btn-primary">+ Clienta</button>
+          </div>
+          <div id="clientas-list" class="cards-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== PESTAÑA 3: COLECCIÓN Y PATRONAJE ========== -->
+      <section id="tab-coleccion" class="tab-panel" aria-label="Colección y patronaje">
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab-btn active" data-subtab="sub-looks">✨ Looks y Moodboard</button>
+          <button type="button" class="subtab-btn" data-subtab="sub-patronaje">📐 Patronaje y Mesa</button>
+        </div>
+
+        <!-- 3A: Looks -->
+        <div id="sub-looks" class="subtab-panel active">
+          <div class="toolbar">
+            <select id="filtro-coleccion" class="select-input" aria-label="Filtrar por colección">
+              <option value="todas">Todas las colecciones</option>
+            </select>
+            <button type="button" id="btn-nuevo-look" class="btn btn-primary">+ Look</button>
+          </div>
+          <div id="looks-list" class="cards-grid"></div>
+        </div>
+
+        <!-- 3B: Patronaje y Mesa de corte -->
+        <div id="sub-patronaje" class="subtab-panel">
+
+          <!-- Calculadora falda de capa -->
+          <div class="card">
+            <h3>⭕ Calculadora de Falda de Capa</h3>
+            <p class="card-desc">Calcula al instante el radio de cintura y el metraje estimado para corte al bies.</p>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="pat-cintura">Cintura (cm)</label>
+                <input type="number" id="pat-cintura" value="70" step="any" min="1">
+              </div>
+              <div class="form-group">
+                <label for="pat-largo">Largo falda (cm)</label>
+                <input type="number" id="pat-largo" value="65" step="any" min="1">
+              </div>
+              <div class="form-group">
+                <label for="pat-tipo-capa">Tipo de capa</label>
+                <select id="pat-tipo-capa">
+                  <option value="full">Capa completa (360°)</option>
+                  <option value="half">Media capa (180°)</option>
+                  <option value="quarter">Cuarto de capa (90°)</option>
+                </select>
+              </div>
+            </div>
+            <div id="pat-capa-result" class="calc-result-box"></div>
+          </div>
+
+          <!-- Estimador de metraje -->
+          <div class="card">
+            <h3>📏 Estimador de Metraje por Prenda</h3>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="pat-prenda">Tipo de prenda</label>
+                <select id="pat-prenda">
+                  <option value="vestido_largo">Vestido largo / invitada</option>
+                  <option value="vestido_midi">Vestido midi / cóctel</option>
+                  <option value="blazer">Blazer / americana</option>
+                  <option value="pantalon">Pantalón palazzo / vestir</option>
+                  <option value="camisa">Blusa / camisa manga larga</option>
+                  <option value="falda_recta">Falda recta / lápiz</option>
+                  <option value="abrigo">Abrigo largo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pat-ancho">Ancho pieza</label>
+                <select id="pat-ancho">
+                  <option value="150">150 cm (estándar)</option>
+                  <option value="140">140 cm</option>
+                  <option value="110">110 cm (estrecha)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pat-talla-est">Talla aprox.</label>
+                <select id="pat-talla-est">
+                  <option value="S">XS – S (34–38)</option>
+                  <option value="M" selected>M – L (40–44)</option>
+                  <option value="XL">XL – XXL (46–52)</option>
+                </select>
+              </div>
+            </div>
+            <div id="pat-metraje-result" class="calc-result-box"></div>
+          </div>
+
+          <!-- Conversor cm <-> pulgadas -->
+          <div class="card">
+            <h3>🔁 Conversor cm ↔ Pulgadas</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="conv-cm">Centímetros (cm)</label>
+                <input type="number" id="conv-cm" value="100" step="any">
+              </div>
+              <div class="form-group">
+                <label for="conv-in">Pulgadas (in)</label>
+                <input type="number" id="conv-in" value="39.37" step="any">
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de tallas -->
+          <div class="card">
+            <h3>🏷️ Equivalencia de Tallas (Mujer)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Int.</th>
+                    <th>ES/FR</th>
+                    <th>EU</th>
+                    <th>US</th>
+                    <th>UK</th>
+                    <th>Pecho</th>
+                    <th>Cintura</th>
+                    <th>Cadera</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>XS</td><td class="num">34</td><td class="num">32</td><td class="num">2</td><td class="num">6</td><td class="num">80–84</td><td class="num">60–64</td><td class="num">86–90</td></tr>
+                  <tr><td>S</td><td class="num">36–38</td><td class="num">34–36</td><td class="num">4–6</td><td class="num">8–10</td><td class="num">84–90</td><td class="num">64–70</td><td class="num">90–96</td></tr>
+                  <tr><td>M</td><td class="num">40</td><td class="num">38</td><td class="num">8</td><td class="num">12</td><td class="num">90–96</td><td class="num">70–76</td><td class="num">96–102</td></tr>
+                  <tr><td>L</td><td class="num">42–44</td><td class="num">40–42</td><td class="num">10–12</td><td class="num">14–16</td><td class="num">96–104</td><td class="num">76–84</td><td class="num">102–110</td></tr>
+                  <tr><td>XL</td><td class="num">46</td><td class="num">44</td><td class="num">14</td><td class="num">18</td><td class="num">104–112</td><td class="num">84–92</td><td class="num">110–118</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========== PESTAÑA 4: ESCANDALLO ========== -->
+      <section id="tab-escandallo" class="tab-panel" aria-label="Escandallo y costes">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Escandallo de Prenda</h2>
+            <p class="section-sub">Calcula coste real, margen y PVP listo para presupuestar.</p>
+          </div>
+          <button type="button" id="btn-esc-limpiar" class="btn btn-ghost btn-sm">Nuevo</button>
+        </div>
+
+        <div class="card">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="esc-nombre">Nombre de la prenda *</label>
+              <input type="text" id="esc-nombre" placeholder="Ej. Vestido invitada seda burdeos">
+            </div>
+            <div class="form-group">
+              <label for="esc-clienta">Clienta / Colección (opcional)</label>
+              <input type="text" id="esc-clienta" placeholder="Ej. Sofía M. / PV27">
+            </div>
+          </div>
+
+          <!-- Añadir desde Telateca -->
+          <div class="esc-subhead">
+            <h4>1. Telas y fornituras</h4>
+            <div class="esc-add-row">
+              <select id="esc-tela-select" class="select-input select-sm" aria-label="Elegir tela de Mi Taller">
+                <option value="">+ Elegir tela de Mi Taller...</option>
+              </select>
+              <button type="button" id="btn-esc-add-mat" class="btn btn-secondary btn-sm">+ Línea manual</button>
+            </div>
+          </div>
+          <div id="esc-materiales-list" class="esc-lines"></div>
+
+          <!-- Mano de obra y extras -->
+          <h4 class="esc-h4">2. Taller, mano de obra y extras</h4>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="esc-horas-pat">Horas patronaje</label>
+              <input type="number" id="esc-horas-pat" value="2" step="any" min="0">
+            </div>
+            <div class="form-group">
+              <label for="esc-horas-conf">Horas confección</label>
+              <input type="number" id="esc-horas-conf" value="6" step="any" min="0">
+            </div>
+            <div class="form-group">
+              <label for="esc-tarifa">Tarifa €/hora</label>
+              <input type="number" id="esc-tarifa" value="22" step="any" min="0">
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="esc-extras">Extras / Packaging (€)</label>
+              <input type="number" id="esc-extras" value="12" step="any" min="0">
+            </div>
+            <div class="form-group">
+              <label for="esc-margen">Margen comercial (%)</label>
+              <input type="number" id="esc-margen" value="40" step="any" min="0">
+            </div>
+            <div class="form-group">
+              <label for="esc-iva">IVA (%)</label>
+              <input type="number" id="esc-iva" value="21" step="any" min="0">
+            </div>
+          </div>
+
+          <!-- Resultado en vivo -->
+          <div class="esc-summary" id="esc-summary">
+            <div class="esc-summary-grid">
+              <div><span>Materiales</span><strong id="esc-out-mat" class="num">0,00 €</strong></div>
+              <div><span>Mano de obra</span><strong id="esc-out-mo" class="num">0,00 €</strong></div>
+              <div><span>Coste total</span><strong id="esc-out-coste" class="num">0,00 €</strong></div>
+              <div><span>Beneficio neto</span><strong id="esc-out-benef" class="num text-ok">0,00 €</strong></div>
+            </div>
+            <div class="esc-pvp-row">
+              <div>
+                <span class="esc-pvp-label">PVP Recomendado (IVA incl.)</span>
+                <small id="esc-out-iva-info" class="num">Base 0,00 € + IVA 0,00 €</small>
+              </div>
+              <strong id="esc-out-pvp" class="esc-pvp-value num">0,00 €</strong>
+            </div>
+            <div class="esc-bar" aria-label="Reparto del PVP">
+              <div id="esc-bar-mat" class="esc-seg seg-mat" style="width:33%"></div>
+              <div id="esc-bar-mo" class="esc-seg seg-mo" style="width:33%"></div>
+              <div id="esc-bar-ben" class="esc-seg seg-ben" style="width:34%"></div>
+            </div>
+            <div class="esc-legend">
+              <span><i class="dot seg-mat"></i>Materiales/Extras</span>
+              <span><i class="dot seg-mo"></i>Mano de obra</span>
+              <span><i class="dot seg-ben"></i>Beneficio</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btn-esc-guardar" class="btn btn-primary">💾 Guardar</button>
+            <button type="button" id="btn-esc-pdf" class="btn btn-secondary">🖨️ PDF Clienta</button>
+            <button type="button" id="btn-esc-wa" class="btn btn-ghost">📲 WhatsApp</button>
+          </div>
+        </div>
+
+        <!-- Historial de escandallos -->
+        <div class="card">
+          <div class="card-head">
+            <h3>📂 Presupuestos guardados</h3>
+          </div>
+          <div id="escandallos-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== PESTAÑA 5: TELATECA ========== -->
+      <section id="tab-telateca" class="tab-panel" aria-label="Telateca: tejidos, enciclopedia y proveedores">
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab-btn active" data-subtab="sub-mitaller">🧵 Mi Taller</button>
+          <button type="button" class="subtab-btn" data-subtab="sub-enciclopedia">📖 Enciclopedia</button>
+          <button type="button" class="subtab-btn" data-subtab="sub-proveedores">🏪 Proveedores</button>
+        </div>
+
+        <!-- 5A: Mi Taller -->
+        <div id="sub-mitaller" class="subtab-panel active">
+          <div class="storage-meter">
+            <div class="storage-meter-top">
+              <span>Espacio usado en el móvil (fotos y datos)</span>
+              <strong id="storage-usage-text" class="num">0 %</strong>
+            </div>
+            <div class="progress-track">
+              <div id="storage-usage-bar" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input type="search" id="search-telas" class="search-input" placeholder="Buscar por tela, color o composición...">
+            <button type="button" id="btn-nueva-tela" class="btn btn-primary">+ Tela</button>
+          </div>
+          <div id="telas-list" class="cards-grid"></div>
+        </div>
+
+        <!-- 5B: Enciclopedia Base -->
+        <div id="sub-enciclopedia" class="subtab-panel">
+          <div class="toolbar">
+            <input type="search" id="search-enciclopedia" class="search-input" placeholder="Buscar seda, lino, mikado, aguja...">
+          </div>
+          <p class="helper-note">Guía técnica offline con 15 tejidos reales. Pulsa <strong>«+ Pasar a Mi Taller»</strong> para añadir cualquiera a tu stock con tu color y precio.</p>
+          <div id="enciclopedia-list" class="cards-grid"></div>
+        </div>
+
+        <!-- 5C: Proveedores -->
+        <div id="sub-proveedores" class="subtab-panel">
+          <div class="toolbar">
+            <input type="search" id="search-proveedores" class="search-input" placeholder="Buscar tienda, mercería o especialidad...">
+            <button type="button" id="btn-nuevo-proveedor" class="btn btn-primary">+ Proveedor</button>
+          </div>
+          <div id="proveedores-list" class="cards-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior (5 pestañas) -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-btn active" data-tab="resumen">
+        <span class="nav-ico">🏛️</span>
+        <span class="nav-txt">Resumen</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="atelier">
+        <span class="nav-ico">🪡</span>
+        <span class="nav-txt">Atelier</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="coleccion">
+        <span class="nav-ico">✨</span>
+        <span class="nav-txt">Colección</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="escandallo">
+        <span class="nav-ico">🧮</span>
+        <span class="nav-txt">Escandallo</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="telateca">
+        <span class="nav-ico">🧵</span>
+        <span class="nav-txt">Telateca</span>
+      </button>
+    </nav>
+
+  </div><!-- /#app-shell -->
+
+  <!-- ==================== MODALES HTML REALES ==================== -->
+
+  <!-- Modal Clienta y Medidas -->
+  <div id="modal-clienta" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-clienta-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-clienta-title">Nueva Clienta</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-clienta" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="form-clienta" class="modal-body">
+        <input type="hidden" id="cli-id">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="cli-nombre">Nombre completo *</label>
+            <input type="text" id="cli-nombre" required placeholder="Ej. Elena Navarro">
+          </div>
+          <div class="form-group">
+            <label for="cli-telefono">Teléfono / WhatsApp</label>
+            <input type="tel" id="cli-telefono" placeholder="Ej. 600 123 456">
+          </div>
+        </div>
+        <h4 class="modal-subhead">📏 Ficha de Medidas (cm)</h4>
+        <div class="form-grid-3">
+          <div class="form-group"><label for="cli-pecho">Pecho</label><input type="number" id="cli-pecho" step="any" placeholder="90"></div>
+          <div class="form-group"><label for="cli-cintura">Cintura</label><input type="number" id="cli-cintura" step="any" placeholder="68"></div>
+          <div class="form-group"><label for="cli-cadera">Cadera</label><input type="number" id="cli-cadera" step="any" placeholder="96"></div>
+          <div class="form-group"><label for="cli-talle-del">Talle del.</label><input type="number" id="cli-talle-del" step="any" placeholder="43"></div>
+          <div class="form-group"><label for="cli-talle-esp">Talle esp.</label><input type="number" id="cli-talle-esp" step="any" placeholder="41"></div>
+          <div class="form-group"><label for="cli-espalda">Ancho esp.</label><input type="number" id="cli-espalda" step="any" placeholder="37"></div>
+          <div class="form-group"><label for="cli-brazo">Largo brazo</label><input type="number" id="cli-brazo" step="any" placeholder="59"></div>
+          <div class="form-group"><label for="cli-largo">Largo prenda</label><input type="number" id="cli-largo" step="any" placeholder="145"></div>
+          <div class="form-group"><label for="cli-tacon">Altura tacón</label><input type="number" id="cli-tacon" step="any" placeholder="8"></div>
+        </div>
+        <div class="form-group">
+          <label for="cli-notas">Notas de estilo, postura o preferencias</label>
+          <textarea id="cli-notas" rows="3" placeholder="Ej. Hombro derecho ligeramente caído, prefiere escote barco..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-clienta">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar clienta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Encargo -->
+  <div id="modal-encargo" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-encargo-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-encargo-title">Nuevo Encargo</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-encargo" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="form-encargo" class="modal-body">
+        <input type="hidden" id="enc-id">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="enc-clienta">Clienta *</label>
+            <select id="enc-clienta" required></select>
+          </div>
+          <div class="form-group">
+            <label for="enc-tipo">Categoría</label>
+            <select id="enc-tipo">
+              <option value="Invitada">Invitada</option>
+              <option value="Novia">Novia</option>
+              <option value="A medida">A medida</option>
+              <option value="Arreglo">Arreglo</option>
+              <option value="Colección">Colección</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="enc-prenda">Prenda / descripción *</label>
+          <input type="text" id="enc-prenda" required placeholder="Ej. Vestido largo de crepé verde oliva con capa">
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="enc-estado">Fase actual</label>
+            <select id="enc-estado">
+              <option value="Boceto">Boceto</option>
+              <option value="Corte">Corte</option>
+              <option value="1ª Prueba">1ª Prueba</option>
+              <option value="2ª Prueba">2ª Prueba</option>
+              <option value="Listo">Listo</option>
+              <option value="Entregado">Entregado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="enc-fecha-prueba">Próxima prueba</label>
+            <input type="date" id="enc-fecha-prueba">
+          </div>
+          <div class="form-group">
+            <label for="enc-fecha-evento">Fecha entrega / evento</label>
+            <input type="date" id="enc-fecha-evento">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="enc-precio">Precio acordado (€)</label>
+            <input type="number" id="enc-precio" step="any" min="0" placeholder="380">
+          </div>
+          <div class="form-group">
+            <label for="enc-senal">Señal entregada (€)</label>
+            <input type="number" id="enc-senal" step="any" min="0" placeholder="150">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="enc-notas">Notas de prueba y arreglos</label>
+          <textarea id="enc-notas" rows="3" placeholder="Ej. 1ª prueba: entallar 1,5 cm en cintura, subir bajo 2 cm con tacón de 8 cm..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>📷 Fotos de pruebas / boceto (máx. 3, compresión automática)</label>
+          <input type="file" id="enc-foto-input" accept="image/*" class="file-input-hidden">
+          <div class="photo-controls">
+            <button type="button" id="btn-enc-add-photo" class="btn btn-secondary btn-sm">📷 Hacer / elegir foto</button>
+            <span class="helper-inline">Máx. 1280 px · JPEG ligero</span>
+          </div>
+          <div id="enc-photos-preview" class="photos-grid"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-encargo">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar encargo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Encargo -->
+  <div id="modal-encargo-detalle" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="det-enc-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="det-enc-title">Detalle del Encargo</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-encargo-detalle" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="det-enc-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Look Colección -->
+  <div id="modal-look" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-look-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-look-title">Nuevo Look</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-look" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="form-look" class="modal-body">
+        <input type="hidden" id="look-id">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="look-nombre">Nombre del look *</label>
+            <input type="text" id="look-nombre" required placeholder="Ej. Look 04 — Vestido Lino Crudo">
+          </div>
+          <div class="form-group">
+            <label for="look-coleccion">Colección / Temporada *</label>
+            <input type="text" id="look-coleccion" required placeholder="Ej. Primavera / Verano 2027">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="look-fase">Fase de desarrollo</label>
+            <select id="look-fase">
+              <option value="Boceto">Boceto (20%)</option>
+              <option value="Patrón">Patrón (40%)</option>
+              <option value="Toile">Toile (60%)</option>
+              <option value="Prototipo">Prototipo (80%)</option>
+              <option value="Producción">Producción (100%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="look-tela">Tejido principal</label>
+            <input type="text" id="look-tela" placeholder="Ej. Lino lavado 100% + botones nácar">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>🎨 Paleta de colores del look</label>
+          <div class="palette-inputs">
+            <input type="color" id="look-c1" value="#e8dfd5" aria-label="Color 1">
+            <input type="color" id="look-c2" value="#c28e5c" aria-label="Color 2">
+            <input type="color" id="look-c3" value="#5c4033" aria-label="Color 3">
+            <input type="color" id="look-c4" value="#1c1917" aria-label="Color 4">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="look-notas">Concepto e inspiración</label>
+          <textarea id="look-notas" rows="3" placeholder="Silueta fluida, espalda descubierta, inspiración mediterránea..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>📷 Foto de boceto / referencia</label>
+          <input type="file" id="look-foto-input" accept="image/*" class="file-input-hidden">
+          <div class="photo-controls">
+            <button type="button" id="btn-look-add-photo" class="btn btn-secondary btn-sm">📷 Subir boceto / foto</button>
+            <button type="button" id="btn-look-clear-photo" class="btn btn-ghost btn-sm hidden">Quitar foto</button>
+          </div>
+          <div id="look-photo-preview" class="single-photo-preview"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-look">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar look</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tela (Mi Taller) -->
+  <div id="modal-tela" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-tela-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-tela-title">Nueva Tela en Mi Taller</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-tela" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="form-tela" class="modal-body">
+        <input type="hidden" id="tela-id">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="tela-nombre">Nombre del tejido *</label>
+            <input type="text" id="tela-nombre" required placeholder="Ej. Crepé de seda italiano">
+          </div>
+          <div class="form-group">
+            <label for="tela-composicion">Composición</label>
+            <input type="text" id="tela-composicion" placeholder="Ej. 100% Seda natural">
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="tela-color-hex">Color muestra</label>
+            <input type="color" id="tela-color-hex" value="#8c3b3b" class="color-full">
+          </div>
+          <div class="form-group">
+            <label for="tela-color-nombre">Nombre color</label>
+            <input type="text" id="tela-color-nombre" placeholder="Ej. Burdeos">
+          </div>
+          <div class="form-group">
+            <label for="tela-textura">Trama SVG (si no hay foto)</label>
+            <select id="tela-textura">
+              <option value="satin">Lisa / Satén</option>
+              <option value="twill">Sarga / Denim</option>
+              <option value="linen">Lino / Trama abierta</option>
+              <option value="lace">Encaje / Guipur</option>
+              <option value="tweed">Tweed / Espiga</option>
+              <option value="knit">Punto / Jersey</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-4">
+          <div class="form-group"><label for="tela-ancho">Ancho (cm)</label><input type="number" id="tela-ancho" step="any" value="150"></div>
+          <div class="form-group"><label for="tela-stock">Stock (m)</label><input type="number" id="tela-stock" step="any" value="4.5"></div>
+          <div class="form-group"><label for="tela-min">Aviso mín (m)</label><input type="number" id="tela-min" step="any" value="2"></div>
+          <div class="form-group"><label for="tela-precio">Precio €/m</label><input type="number" id="tela-precio" step="any" value="28"></div>
+        </div>
+        <div class="form-group">
+          <label for="tela-proveedor">Proveedor / Tienda</label>
+          <input type="text" id="tela-proveedor" placeholder="Ej. Tejidos Ribes & Casals">
+        </div>
+        <div class="form-group">
+          <label for="tela-notas">Notas técnicas (aguja, encogimiento, caída)</label>
+          <textarea id="tela-notas" rows="2" placeholder="Ej. Aguja Microtex 60/70, lavar en seco, caída muy fluida..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>📷 Foto real de la tela (opcional — si no subes foto, se muestra la trama SVG teñida)</label>
+          <input type="file" id="tela-foto-input" accept="image/*" class="file-input-hidden">
+          <div class="photo-controls">
+            <button type="button" id="btn-tela-add-photo" class="btn btn-secondary btn-sm">📷 Hacer / elegir foto</button>
+            <button type="button" id="btn-tela-clear-photo" class="btn btn-ghost btn-sm hidden">Usar trama SVG</button>
+          </div>
+          <div id="tela-photo-preview" class="single-photo-preview"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-tela">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar tela</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Proveedor -->
+  <div id="modal-proveedor" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-prov-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-prov-title">Nuevo Proveedor</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-proveedor" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="form-proveedor" class="modal-body">
+        <input type="hidden" id="prov-id">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prov-nombre">Nombre tienda / proveedor *</label>
+            <input type="text" id="prov-nombre" required placeholder="Ej. Tejidos El Telar">
+          </div>
+          <div class="form-group">
+            <label for="prov-esp">Especialidad</label>
+            <input type="text" id="prov-esp" placeholder="Ej. Sedas, encajes, fornituras">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prov-tel">Teléfono / WhatsApp</label>
+            <input type="tel" id="prov-tel" placeholder="Ej. 912 345 678">
+          </div>
+          <div class="form-group">
+            <label for="prov-maps">Dirección o enlace Maps</label>
+            <input type="text" id="prov-maps" placeholder="Calle o enlace de Google Maps">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prov-notas">Notas (descuento profesional, pedido mínimo, horario)</label>
+          <textarea id="prov-notas" rows="2" placeholder="Ej. 15% descuento taller presentando tarjeta..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-proveedor">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar proveedor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Admin / Ajustes -->
+  <div id="modal-admin" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-admin-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-admin-title">⚙️ Ajustes y Panel Admin</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-admin" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Candado Admin -->
+        <div id="admin-lock-box">
+          <p class="helper-note">Introduce la clave de administración para editar tu marca, hacer copias de seguridad o limpiar datos.</p>
+          <form id="form-admin-login" class="inline-form">
+            <input type="password" id="admin-pass-input" placeholder="Clave Admin..." required>
+            <button type="submit" class="btn btn-primary">Desbloquear</button>
+          </form>
+          <p id="admin-login-error" class="form-error hidden"></p>
+        </div>
+
+        <!-- Panel desbloqueado -->
+        <div id="admin-panel-box" class="hidden">
+          <h4 class="modal-subhead">🏷️ Identidad del Atelier (Marca blanca)</h4>
+          <form id="form-brand-config">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="cfg-nombre">Nombre de la marca</label>
+                <input type="text" id="cfg-nombre" placeholder="BIES">
+              </div>
+              <div class="form-group">
+                <label for="cfg-sub">Subtítulo / Ciudad</label>
+                <input type="text" id="cfg-sub" placeholder="Atelier de Moda">
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="cfg-contacto">Teléfono / Instagram (sale en PDFs)</label>
+                <input type="text" id="cfg-contacto" placeholder="@bies.atelier · 600 000 000">
+              </div>
+              <div class="form-group">
+                <label for="cfg-tarifa">Tarifa taller por defecto (€/h)</label>
+                <input type="number" id="cfg-tarifa" step="any" min="0">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Guardar ajustes de marca</button>
+          </form>
+
+          <hr class="divider">
+
+          <h4 class="modal-subhead">💾 Copias de seguridad y exportación</h4>
+          <div class="btn-row">
+            <button type="button" id="btn-backup-export" class="btn btn-secondary btn-sm">⬇️ Descargar copia .json</button>
+            <button type="button" id="btn-backup-import" class="btn btn-secondary btn-sm">⬆️ Restaurar .json</button>
+            <input type="file" id="input-backup-file" accept=".json,application/json" class="file-input-hidden">
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="btn-csv-encargos" class="btn btn-ghost btn-sm">📊 CSV Encargos</button>
+            <button type="button" id="btn-csv-clientas" class="btn btn-ghost btn-sm">📊 CSV Clientas</button>
+            <button type="button" id="btn-csv-telas" class="btn btn-ghost btn-sm">📊 CSV Telas</button>
+          </div>
+
+          <hr class="divider">
+
+          <h4 class="modal-subhead">🧹 Limpieza selectiva de datos</h4>
+          <div class="clean-checks">
+            <label class="checkbox-row"><input type="checkbox" class="clean-opt" value="encargos"> Encargos y pruebas</label>
+            <label class="checkbox-row"><input type="checkbox" class="clean-opt" value="clientas"> Clientas y medidas</label>
+            <label class="checkbox-row"><input type="checkbox" class="clean-opt" value="looks"> Colecciones y looks</label>
+            <label class="checkbox-row"><input type="checkbox" class="clean-opt" value="escandallos"> Escandallos guardados</label>
+            <label class="checkbox-row"><input type="checkbox" class="clean-opt" value="telas"> Mi Taller (telas)</label>
+            <label class="checkbox-row"><input type="checkbox" class="clean-opt" value="proveedores"> Proveedores</label>
+          </div>
+          <div class="inline-form" style="margin-top:10px;">
+            <input type="text" id="clean-confirm-input" placeholder="Escribe LIMPIAR para confirmar">
+            <button type="button" id="btn-clean-exec" class="btn btn-danger btn-sm">Limpiar selección</button>
+          </div>
+
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" id="btn-restore-demo" class="btn btn-ghost btn-sm">↺ Cargar ejemplos iniciales</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación Genérica -->
+  <div id="modal-confirm" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="confirm-title">Confirmar acción</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-confirm" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-confirm">Cancelar</button>
+          <button type="button" id="btn-confirm-ok" class="btn btn-danger">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zona de impresión limpia para PDF de clientas -->
+  <section id="print-area" class="print-area" aria-hidden="true"></section>
+
+  <!-- Toasts -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="./app.js?v=0.1.0"></script>
+</body>
+</html>
